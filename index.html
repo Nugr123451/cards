@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Карточки слов</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#3b5bdb">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f5f1;--card:#fff;--tx:#1d1d1b;--mut:#6b6a66;--ac:#3b5bdb;--ok:#2f9e44;--no:#e03131;--bd:#e3e1da;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171716;--card:#232321;--tx:#f0efea;--mut:#9a9890;--ac:#748ffc;--ok:#51cf66;--no:#ff6b6b;--bd:#35342f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#171716;--card:#232321;--tx:#f0efea;--mut:#9a9890;--ac:#748ffc;--ok:#51cf66;--no:#ff6b6b;--bd:#35342f;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:480px;margin:0 auto;padding:16px}
+h1{font-size:20px;margin:4px 0 12px}
+.bar{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+button,.btn{font:inherit;border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:10px 14px;border-radius:12px;cursor:pointer}
+button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:20px;min-height:240px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;cursor:pointer}
+.big{font-size:32px;font-weight:700;word-break:break-word}
+.sub{color:var(--mut);margin-top:12px;font-style:italic}
+.hint{color:var(--mut);font-size:14px;margin-top:16px}
+.row{display:flex;gap:10px;margin-top:12px}
+.row button{flex:1;padding:14px;font-weight:600}
+.no{color:var(--no)}.ok{color:var(--ok)}
+.opt{display:block;width:100%;margin-top:8px;text-align:left}
+.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,var(--card))}
+.opt.wrong{border-color:var(--no);background:color-mix(in srgb,var(--no) 18%,var(--card))}
+.stat{color:var(--mut);font-size:14px;margin:10px 2px}
+.prog{height:6px;background:var(--bd);border-radius:3px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--ok)}
+input[type=file]{display:none}
+.drop{display:block;text-align:center;padding:28px;border:2px dashed var(--bd);border-radius:20px;color:var(--mut)}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script src="xlsx.full.min.js"></script>
+<script>
+var S={words:[],mode:'cards',dir:'en',cur:null,flip:false,last:null,picked:null,opts:[]};
+var P={};
+try{P=JSON.parse(localStorage.getItem('prog')||'{}');var sw=localStorage.getItem('words');if(sw)S.words=JSON.parse(sw)}catch(e){}
+function save(){try{localStorage.setItem('prog',JSON.stringify(P));localStorage.setItem('words',JSON.stringify(S.words))}catch(e){}}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function box(w){return P[w.w]||0}
+function load(rows){
+  var out=[];
+  rows.forEach(function(r,i){
+    var a=String(r[0]==null?'':r[0]).trim(),b=String(r[1]==null?'':r[1]).trim(),c=String(r[2]==null?'':r[2]).trim();
+    if(!a||!b)return;
+    if(i===0&&/^(word|слово|english|англ|eng)/i.test(a))return;
+    out.push({w:a,t:b,e:c});
+  });
+  S.words=out;save();next();
+}
+function onFile(f){
+  if(!f)return;
+  var rd=new FileReader();
+  rd.onload=function(){
+    try{
+      var wb=XLSX.read(rd.result,{type:'array'});
+      var ws=wb.Sheets[wb.SheetNames[0]];
+      load(XLSX.utils.sheet_to_json(ws,{header:1}));
+    }catch(e){alert('Не получилось прочитать файл')}
+  };
+  rd.readAsArrayBuffer(f);
+}
+function demo(){load([['apple','яблоко','I eat an apple.'],['journey','путешествие','Have a good journey!'],['borrow','брать взаймы','Can I borrow a pen?'],['achieve','достигать','She achieved her goal.'],['reliable','надёжный','He is a reliable friend.'],['improve','улучшать','I want to improve my English.']])}
+function pick(){
+  var ws=S.words.filter(function(w){return w!==S.last});
+  if(!ws.length)ws=S.words;
+  var W=[8,4,2,1,.4,.15];
+  var tot=0,wt=ws.map(function(w){var x=W[Math.min(box(w),5)];tot+=x;return x});
+  var r=Math.random()*tot;
+  for(var i=0;i<ws.length;i++){r-=wt[i];if(r<=0)return ws[i]}
+  return ws[0];
+}
+function next(){
+  if(!S.words.length){S.cur=null;return render()}
+  S.cur=pick();S.last=S.cur;S.flip=false;S.picked=null;
+  if(S.mode==='quiz'){
+    var rest=S.words.filter(function(w){return w!==S.cur}).sort(function(){return Math.random()-.5}).slice(0,3);
+    S.opts=rest.concat([S.cur]).sort(function(){return Math.random()-.5});
+  }
+  render();
+}
+function mark(ok){
+  var b=box(S.cur);P[S.cur.w]=ok?Math.min(b+1,5):0;save();next();
+}
+function speak(t){try{var u=new SpeechSynthesisUtterance(t);u.lang='en-US';speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function q(){return S.dir==='en'?S.cur.w:S.cur.t}
+function a(w){return S.dir==='en'?w.t:w.w}
+function setMode(m){S.mode=m;next()}
+function setDir(d){S.dir=d;next()}
+function pickOpt(i){
+  if(S.picked!==null)return;
+  S.picked=i;var ok=S.opts[i]===S.cur;
+  P[S.cur.w]=ok?Math.min(box(S.cur)+1,5):0;save();render();
+  if(S.dir==='en')speak(S.cur.w);
+}
+function render(){
+  var h='<h1>Карточки слов</h1>';
+  if(!S.words.length){
+    h+='<label class="drop"><input type="file" accept=".xlsx,.xls,.csv" onchange="onFile(this.files[0])">Нажми и выбери свою таблицу<br><small>1-й столбец: слово, 2-й: перевод, 3-й (необязательно): пример</small></label>';
+    h+='<div class="row"><button onclick="demo()">Попробовать на примере</button></div>';
+    document.getElementById('app').innerHTML=h;return;
+  }
+  var learned=S.words.filter(function(w){return box(w)>=4}).length;
+  h+='<div class="bar"><button class="'+(S.mode==='cards'?'on':'')+'" onclick="setMode(\'cards\')">Карточки</button><button class="'+(S.mode==='quiz'?'on':'')+'" onclick="setMode(\'quiz\')">Тест</button><button onclick="setDir(S.dir===\'en\'?\'ru\':\'en\')">'+(S.dir==='en'?'EN → RU':'RU → EN')+'</button></div>';
+  h+='<div class="prog"><i style="width:'+Math.round(learned/S.words.length*100)+'%"></i></div><div class="stat">Выучено: '+learned+' из '+S.words.length+'</div>';
+  var c=S.cur;
+  if(S.mode==='cards'){
+    h+='<div class="card" onclick="S.flip=!S.flip;if(S.flip&&S.dir===\'en\')speak(S.cur.w);render()">';
+    if(!S.flip){h+='<div class="big">'+esc(q())+'</div><div class="hint">нажми, чтобы увидеть ответ</div>'}
+    else{h+='<div class="big">'+esc(a(c))+'</div>'+(c.e?'<div class="sub">'+esc(c.e)+'</div>':'')}
+    h+='</div>';
+    if(S.flip)h+='<div class="row"><button class="no" onclick="mark(false)">Не знаю</button><button class="ok" onclick="mark(true)">Знаю</button></div>';
+    h+='<div class="row"><button onclick="speak(S.cur.w)">🔊 Произнести</button></div>';
+  }else{
+    h+='<div class="card" style="min-height:140px;cursor:default"><div class="big">'+esc(q())+'</div></div>';
+    S.opts.forEach(function(o,i){
+      var cl='opt';
+      if(S.picked!==null){if(o===c)cl+=' right';else if(i===S.picked)cl+=' wrong'}
+      h+='<button class="'+cl+'" onclick="pickOpt('+i+')">'+esc(a(o))+'</button>';
+    });
+    if(S.picked!==null)h+=(c.e?'<div class="sub" style="text-align:center">'+esc(c.e)+'</div>':'')+'<div class="row"><button class="on" onclick="next()">Дальше</button></div>';
+  }
+  h+='<div class="row" style="margin-top:20px"><label class="btn" style="flex:1;text-align:center">Другая таблица<input type="file" accept=".xlsx,.xls,.csv" onchange="onFile(this.files[0])"></label><button onclick="P={};save();next()">Сбросить</button></div>';
+  document.getElementById('app').innerHTML=h;
+}
+S.words.length?next():render();
+if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
+</script>
+</body>
+</html>
