@@ -5,133 +5,174 @@
 <title>Карточки слов</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#3b5bdb">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
-:root{--bg:#f6f5f1;--card:#fff;--tx:#1d1d1b;--mut:#6b6a66;--ac:#3b5bdb;--ok:#2f9e44;--no:#e03131;--bd:#e3e1da;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171716;--card:#232321;--tx:#f0efea;--mut:#9a9890;--ac:#748ffc;--ok:#51cf66;--no:#ff6b6b;--bd:#35342f;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#171716;--card:#232321;--tx:#f0efea;--mut:#9a9890;--ac:#748ffc;--ok:#51cf66;--no:#ff6b6b;--bd:#35342f;color-scheme:dark}
+:root{--bg:#f6f5f1;--card:#fff;--tx:#1d1d1b;--mut:#6b6a66;--ac:#3b5bdb;--ok:#2f9e44;--no:#e03131;--bd:#e3e1da}
+@media (prefers-color-scheme:dark){:root{--bg:#171716;--card:#232321;--tx:#f0efea;--mut:#9a9890;--ac:#748ffc;--ok:#51cf66;--no:#ff6b6b;--bd:#35342f;color-scheme:dark}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
-main{max-width:480px;margin:0 auto;padding:16px}
-h1{font-size:20px;margin:4px 0 12px}
-.bar{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+main{max-width:520px;margin:0 auto;padding:14px}
+h1{font-size:20px;margin:4px 0 10px}
 button,.btn{font:inherit;border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:10px 14px;border-radius:12px;cursor:pointer}
+button:disabled{opacity:.4}
 button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:20px;min-height:240px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;cursor:pointer}
-.big{font-size:32px;font-weight:700;word-break:break-word}
-.sub{color:var(--mut);margin-top:12px;font-style:italic}
-.hint{color:var(--mut);font-size:14px;margin-top:16px}
-.row{display:flex;gap:10px;margin-top:12px}
-.row button{flex:1;padding:14px;font-weight:600}
-.no{color:var(--no)}.ok{color:var(--ok)}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:6px}.tabs button{white-space:nowrap;padding:8px 12px}
+.bar,.row{display:flex;gap:10px;margin-top:10px}.row button{flex:1;padding:14px;font-weight:600}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:20px;min-height:230px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:22px;cursor:pointer}
+.big{font-size:32px;font-weight:700;word-break:break-word}.sub{color:var(--mut);margin-top:10px;font-style:italic}.hint{color:var(--mut);font-size:14px;margin-top:12px}
+.ok{color:var(--ok)}.no{color:var(--no)}
 .opt{display:block;width:100%;margin-top:8px;text-align:left}
-.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,var(--card))}
-.opt.wrong{border-color:var(--no);background:color-mix(in srgb,var(--no) 18%,var(--card))}
-.stat{color:var(--mut);font-size:14px;margin:10px 2px}
-.prog{height:6px;background:var(--bd);border-radius:3px;overflow:hidden}
-.prog i{display:block;height:100%;background:var(--ok)}
+.right{border-color:var(--ok)!important;background:color-mix(in srgb,var(--ok) 18%,var(--card))!important}
+.wrong{border-color:var(--no)!important;background:color-mix(in srgb,var(--no) 18%,var(--card))!important}
+.stat{color:var(--mut);font-size:14px;margin:8px 2px}
+.prog{height:8px;background:var(--bd);border-radius:4px;overflow:hidden}.prog i{display:block;height:100%;background:var(--ok);transition:width .3s}
 input[type=file]{display:none}
 .drop{display:block;text-align:center;padding:28px;border:2px dashed var(--bd);border-radius:20px;color:var(--mut)}
+.inp{width:100%;margin-top:10px;padding:14px;font:inherit;font-size:18px;border:1px solid var(--bd);border-radius:12px;background:var(--card);color:var(--tx)}
+.lab{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:10px;width:100%}.lab input{font:inherit;padding:8px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);width:120px}
+.built{min-height:58px;margin-top:10px;padding:10px;border:1px dashed var(--bd);border-radius:12px;font-size:26px;font-weight:700;letter-spacing:2px;text-align:center}
+.letters{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}.letters button{width:48px;height:48px;padding:0;font-size:20px;font-weight:600}
+.pairs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pairs>div{display:flex;flex-direction:column;gap:8px}.pairs button{min-height:52px}
 </style>
 </head>
 <body>
 <main id="app"></main>
 <script src="xlsx.full.min.js"></script>
 <script>
-var S={words:[],mode:'cards',dir:'en',cur:null,flip:false,last:null,picked:null,opts:[]};
-var P={};
-try{P=JSON.parse(localStorage.getItem('prog')||'{}');var sw=localStorage.getItem('words');if(sw)S.words=JSON.parse(sw)}catch(e){}
-function save(){try{localStorage.setItem('prog',JSON.stringify(P));localStorage.setItem('words',JSON.stringify(S.words))}catch(e){}}
-function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-function box(w){return P[w.w]||0}
+let S={words:[],mode:'cards',dir:'en',hard:false,cur:null,flip:false,done:false,ok:false,opts:[],pick:-1,streak:0,msg:'',L:[],built:[],tgt:'',pairs:null,noex:false,ans:''};
+let P={},R={t1:'10:00',t2:'19:00',dn:14};
+try{P=JSON.parse(localStorage.getItem('prog')||'{}');S.words=JSON.parse(localStorage.getItem('words')||'[]');R=Object.assign(R,JSON.parse(localStorage.getItem('rem')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('prog',JSON.stringify(P));localStorage.setItem('words',JSON.stringify(S.words));localStorage.setItem('rem',JSON.stringify(R))}catch(e){}};
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const $=id=>document.getElementById(id);
+const lv=w=>P[w.w]||0,isNew=w=>P[w.w]===undefined;
+const shuf=x=>{x=x.slice();for(let i=x.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[x[i],x[j]]=[x[j],x[i]]}return x};
+const q=()=>S.dir==='en'?S.cur.w:S.cur.t;
+const a=w=>S.dir==='en'?w.t:w.w;
+const hasEx=w=>w.e&&w.e.toLowerCase().includes(w.w.toLowerCase());
+const speak=t=>{try{const u=new SpeechSynthesisUtterance(t);u.lang='en-US';speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}};
+
 function load(rows){
-  var out=[];
-  rows.forEach(function(r,i){
-    var a=String(r[0]==null?'':r[0]).trim(),b=String(r[1]==null?'':r[1]).trim(),c=String(r[2]==null?'':r[2]).trim();
-    if(!a||!b)return;
-    if(i===0&&/^(word|слово|english|англ|eng)/i.test(a))return;
-    out.push({w:a,t:b,e:c});
+  const out=[];
+  rows.forEach((r,i)=>{
+    let x=String(r[0]??'').trim(),y=String(r[1]??'').trim();const c=String(r[2]??'').trim();
+    if(!x||!y)return;
+    if(i===0&&/^(word|слово|english|англ|eng)/i.test(x))return;
+    if(/[а-яё]/i.test(x)&&!/[а-яё]/i.test(y))[x,y]=[y,x];
+    out.push({w:x,t:y,e:c});
   });
+  if(!out.length){alert('Не нашёл слов. Нужны два столбца: слово и перевод');return}
   S.words=out;save();next();
 }
 function onFile(f){
-  if(!f)return;
-  var rd=new FileReader();
-  rd.onload=function(){
-    try{
-      var wb=XLSX.read(rd.result,{type:'array'});
-      var ws=wb.Sheets[wb.SheetNames[0]];
-      load(XLSX.utils.sheet_to_json(ws,{header:1}));
-    }catch(e){alert('Не получилось прочитать файл')}
-  };
+  if(!f)return;const rd=new FileReader();
+  rd.onload=()=>{try{const wb=XLSX.read(rd.result,{type:'array'});load(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1}))}catch(e){alert('Не получилось прочитать файл')}};
   rd.readAsArrayBuffer(f);
 }
-function demo(){load([['apple','яблоко','I eat an apple.'],['journey','путешествие','Have a good journey!'],['borrow','брать взаймы','Can I borrow a pen?'],['achieve','достигать','She achieved her goal.'],['reliable','надёжный','He is a reliable friend.'],['improve','улучшать','I want to improve my English.']])}
-function pick(){
-  var ws=S.words.filter(function(w){return w!==S.last});
-  if(!ws.length)ws=S.words;
-  var W=[8,4,2,1,.4,.15];
-  var tot=0,wt=ws.map(function(w){var x=W[Math.min(box(w),5)];tot+=x;return x});
-  var r=Math.random()*tot;
-  for(var i=0;i<ws.length;i++){r-=wt[i];if(r<=0)return ws[i]}
-  return ws[0];
+const demo=()=>load([['apple','яблоко','I eat an apple.'],['journey','путешествие','Have a good journey!'],['borrow','брать взаймы','Can I borrow a pen?'],['achieve','достигать','She wants to achieve her goal.'],['reliable','надёжный','He is a reliable friend.'],['improve','улучшать','I want to improve my English.']]);
+
+const pool=()=>{const p=S.hard?S.words.filter(w=>lv(w)<3):S.words;return p.length?p:S.words};
+function pick(list){
+  const l=list.filter(w=>w!==S.cur),ws=l.length?l:list,W=[8,4,2,1,.4,.15];let tot=0;
+  const wt=ws.map(w=>{const x=W[lv(w)]*(isNew(w)?1.5:1);tot+=x;return x});
+  let r=Math.random()*tot;for(let i=0;i<ws.length;i++){r-=wt[i];if(r<=0)return ws[i]}return ws[0];
 }
 function next(){
-  if(!S.words.length){S.cur=null;return render()}
-  S.cur=pick();S.last=S.cur;S.flip=false;S.picked=null;
-  if(S.mode==='quiz'){
-    var rest=S.words.filter(function(w){return w!==S.cur}).sort(function(){return Math.random()-.5}).slice(0,3);
-    S.opts=rest.concat([S.cur]).sort(function(){return Math.random()-.5});
-  }
+  S.flip=S.done=S.ok=false;S.noex=false;S.ans='';S.pick=-1;
+  if(!S.words.length)return render();
+  const m=S.mode;
+  if(m==='pairs'){S.pairs={l:shuf(pool()).slice(0,5)};S.pairs.r=shuf(S.pairs.l);Object.assign(S.pairs,{sel:null,ok:{},bad:{},fl:-1});return render()}
+  if(m==='remind')return render();
+  let list=pool();
+  if(m==='blank'){list=list.filter(hasEx);if(!list.length)list=S.words.filter(hasEx);if(!list.length){S.noex=true;S.cur=null;return render()}}
+  if(m==='scramble'){const f=list.filter(w=>w.w.replace(/\s/g,'').length<=14);if(f.length)list=f}
+  S.cur=pick(list);
+  if(m==='quiz'||m==='blank')S.opts=shuf(shuf(S.words.filter(w=>w!==S.cur&&w.w!==S.cur.w)).slice(0,3).concat([S.cur]));
+  if(m==='scramble'){S.tgt=S.cur.w.toLowerCase().replace(/\s+/g,'');S.L=shuf(S.tgt.split('')).map(c=>({c,u:0}));S.built=[]}
   render();
+  if(m==='listen')speak(S.cur.w);
 }
-function mark(ok){
-  var b=box(S.cur);P[S.cur.w]=ok?Math.min(b+1,5):0;save();next();
+function grade(ok){
+  const w=S.cur;P[w.w]=ok?Math.min(lv(w)+1,5):0;S.streak=ok?S.streak+1:0;S.ok=ok;S.done=true;
+  S.msg=ok?'✓ Уровень слова: '+P[w.w]+' из 5':'✗ Слово скоро вернётся';save();
 }
-function speak(t){try{var u=new SpeechSynthesisUtterance(t);u.lang='en-US';speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
-function q(){return S.dir==='en'?S.cur.w:S.cur.t}
-function a(w){return S.dir==='en'?w.t:w.w}
-function setMode(m){S.mode=m;next()}
-function setDir(d){S.dir=d;next()}
-function pickOpt(i){
-  if(S.picked!==null)return;
-  S.picked=i;var ok=S.opts[i]===S.cur;
-  P[S.cur.w]=ok?Math.min(box(S.cur)+1,5):0;save();render();
-  if(S.dir==='en')speak(S.cur.w);
+const setMode=m=>{S.mode=m;S.msg='';next()};
+
+const info=()=>{const c=S.cur;return `<div class="card" style="min-height:0;cursor:default;margin-top:10px;padding:16px"><div class="${S.ok?'ok':'no'}" style="font-weight:700">${S.ok?'Верно ✓':'Не то ✗'}</div><div class="big" style="font-size:24px;margin-top:4px">${esc(c.w)}</div><div>${esc(c.t)}</div>${c.e?`<div class="sub">${esc(c.e)}</div>`:''}<div class="hint">Уровень: ${'●'.repeat(lv(c))}${'○'.repeat(5-lv(c))}</div></div><div class="row"><button class="on" onclick="next()">Дальше</button></div>`};
+const opts=f=>S.opts.map((o,i)=>{let k='opt';if(S.done){if(o===S.cur)k+=' right';else if(i===S.pick)k+=' wrong'}return `<button class="${k}" onclick="pickO(${i})">${esc(f(o))}</button>`}).join('');
+const pickO=i=>{if(S.done)return;S.pick=i;grade(S.opts[i]===S.cur);speak(S.cur.w);render()};
+
+const flip=()=>{S.flip=!S.flip;if(S.flip&&S.dir==='en')speak(S.cur.w);render()};
+const mark=ok=>{grade(!!ok);next()};
+const bCards=()=>{const c=S.cur;let h=`<div class="card" onclick="flip()">`+(S.flip?`<div class="big">${esc(a(c))}</div>${c.e?`<div class="sub">${esc(c.e)}</div>`:''}`:`<div class="big">${esc(q())}</div><div class="hint">нажми, чтобы увидеть ответ</div>`)+'</div>';
+  if(S.flip)h+=`<div class="row"><button class="no" onclick="mark(0)">Не знаю</button><button class="ok" onclick="mark(1)">Знаю</button></div>`;
+  return h+`<div class="row"><button onclick="speak(S.cur.w)">🔊 Произнести</button></div>`};
+const bQuiz=()=>`<div class="card" style="min-height:130px;cursor:default"><div class="big">${esc(q())}</div></div>`+opts(a)+(S.done?info():'');
+const bBlank=()=>{if(S.noex)return '<div class="card" style="cursor:default"><div class="hint">Для этого режима нужны примеры предложений в 3-м столбце таблицы</div></div>';
+  const c=S.cur,re=new RegExp(c.w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\w*','i');
+  return `<div class="card" style="min-height:130px;cursor:default"><div class="big" style="font-size:22px">${esc(c.e.replace(re,'_____'))}</div><div class="hint">${esc(c.t)}</div></div>`+opts(o=>o.w)+(S.done?info():'')};
+
+const norm=s=>s.toLowerCase().trim().replace(/\s+/g,' ');
+const chk=()=>{if(S.done)return;S.ans=$('in').value;if(!S.ans.trim())return;grade(norm(S.ans)===norm(S.cur.w));render()};
+const giveUp=()=>{if(!S.done){grade(false);render()}};
+const bWrite=()=>{const c=S.cur,L=S.mode==='listen';
+  let h=`<div class="card" style="min-height:130px;cursor:default">`+(L?`<button onclick="speak(S.cur.w)">🔊 Послушать ещё раз</button><div class="hint">Напиши слово, которое услышал</div>`:`<div class="big">${esc(c.t)}</div><div class="hint">Напиши по-английски</div>`)+'</div>';
+  h+=`<input id="in" class="inp" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ответ" value="${esc(S.ans)}" ${S.done?'disabled':''} onkeydown="if(event.key==='Enter')chk()">`;
+  if(!S.done)h+=`<div class="row"><button onclick="giveUp()">Не знаю</button><button class="on" onclick="chk()">Проверить</button></div>`;
+  return h+(S.done?info():'')};
+
+const tapL=i=>{if(S.done||S.L[i].u)return;S.L[i].u=1;S.built.push(i);if(S.built.length===S.L.length)grade(S.built.map(k=>S.L[k].c).join('')===S.tgt);render()};
+const back=()=>{if(S.done)return;const k=S.built.pop();if(k!==undefined)S.L[k].u=0;render()};
+const bScr=()=>{let h=`<div class="card" style="min-height:130px;cursor:default"><div class="big">${esc(S.cur.t)}</div><div class="hint">Собери слово по-английски</div></div><div class="built">${S.built.map(k=>esc(S.L[k].c)).join('')||'&nbsp;'}</div>`;
+  if(!S.done)h+='<div class="letters">'+S.L.map((l,i)=>`<button ${l.u?'disabled':''} onclick="tapL(${i})">${esc(l.c)}</button>`).join('')+'</div><div class="row"><button onclick="back()">⌫ Стереть</button><button onclick="giveUp()">Не знаю</button></div>';
+  return h+(S.done?info():'')};
+
+const selL=i=>{const p=S.pairs;p.sel=p.l[i];speak(p.sel.w);render()};
+const selR=i=>{const p=S.pairs,w=p.sel;if(!w)return;
+  if(p.r[i]===w){p.ok[w.w]=1;P[w.w]=p.bad[w.w]?0:Math.min(lv(w)+1,5);S.streak++}
+  else{p.bad[w.w]=1;P[w.w]=0;S.streak=0;p.fl=i;setTimeout(()=>{p.fl=-1;render()},500)}
+  p.sel=null;save();render()};
+const bPairs=()=>{const p=S.pairs,all=p.l.every(w=>p.ok[w.w]);
+  let h='<div class="pairs"><div>'+p.l.map((w,i)=>`<button class="${p.ok[w.w]?'right':p.sel===w?'on':''}" ${p.ok[w.w]?'disabled':''} onclick="selL(${i})">${esc(w.w)}</button>`).join('')+'</div><div>'+p.r.map((w,i)=>`<button class="${p.ok[w.w]?'right':p.fl===i?'wrong':''}" ${p.ok[w.w]?'disabled':''} onclick="selR(${i})">${esc(w.t)}</button>`).join('')+'</div></div><div class="hint">Выбери слово слева, потом его перевод справа</div>';
+  if(all)h+=`<div class="card" style="min-height:0;margin-top:10px;padding:16px;cursor:default"><div class="ok big" style="font-size:22px">Раунд пройден 🎉</div><div class="hint">Ошибок: ${Object.keys(p.bad).length}</div></div><div class="row"><button class="on" onclick="next()">Ещё раунд</button></div>`;
+  return h};
+
+const bRem=()=>`<div class="card" style="cursor:default;align-items:stretch;text-align:left;min-height:0"><b>Напоминания со словами</b><div class="hint">Скачай файл и открой его на телефоне: события добавятся в календарь. Два раза в день придёт уведомление вроде «journey — путешествие». Сначала идут слова, которые ты знаешь хуже.</div><label class="lab">Первое<input id="t1" type="time" value="${R.t1}"></label><label class="lab">Второе<input id="t2" type="time" value="${R.t2}"></label><label class="lab">Дней<input id="dn" type="number" min="3" max="60" value="${R.dn}"></label></div><div class="row"><button class="on" onclick="mkIcs()">📅 Скачать напоминания</button></div><div class="hint">Когда дни закончатся, скачай новый файл.</div>`;
+function mkIcs(){
+  R={t1:$('t1').value||'10:00',t2:$('t2').value||'19:00',dn:Math.min(60,Math.max(3,+$('dn').value||14))};save();
+  const ws=shuf(S.words).sort((x,y)=>lv(x)-lv(y)),p=n=>String(n).padStart(2,'0');
+  const f=d=>`${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}T${p(d.getHours())}${p(d.getMinutes())}00`;
+  const e=s=>String(s).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n');
+  const now=new Date(),z=now.toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
+  const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Cards//RU','CALSCALE:GREGORIAN'];let n=0;
+  for(let d=0;d<R.dn;d++){[R.t1,R.t2].forEach(t=>{
+    const [h,m]=t.split(':').map(Number),s=new Date(now.getFullYear(),now.getMonth(),now.getDate()+d,h,m);
+    if(s<now)return;const w=ws[n++%ws.length];
+    L.push('BEGIN:VEVENT',`UID:cards-${z}-${n}@cards`,`DTSTAMP:${z}`,`DTSTART:${f(s)}`,`DTEND:${f(new Date(s.getTime()+600000))}`,`SUMMARY:${e('📚 '+w.w+' — '+w.t)}`,...(w.e?[`DESCRIPTION:${e(w.e)}`]:[]),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Слова','TRIGGER:PT0M','END:VALARM','END:VEVENT')})}
+  L.push('END:VCALENDAR');
+  const lnk=document.createElement('a');lnk.href=URL.createObjectURL(new Blob([L.join('\r\n')],{type:'text/calendar;charset=utf-8'}));lnk.download='words.ics';document.body.appendChild(lnk);lnk.click();lnk.remove();
+  S.msg='Файл скачан, напоминаний: '+n;render();
 }
+
+const TABS=[['cards','Карточки'],['quiz','Тест'],['write','Письмо'],['listen','Слух'],['scramble','Буквы'],['pairs','Пары'],['blank','Пропуск'],['remind','🔔']];
 function render(){
-  var h='<h1>Карточки слов</h1>';
-  if(!S.words.length){
-    h+='<label class="drop"><input type="file" accept=".xlsx,.xls,.csv" onchange="onFile(this.files[0])">Нажми и выбери свою таблицу<br><small>1-й столбец: слово, 2-й: перевод, 3-й (необязательно): пример</small></label>';
-    h+='<div class="row"><button onclick="demo()">Попробовать на примере</button></div>';
-    document.getElementById('app').innerHTML=h;return;
-  }
-  var learned=S.words.filter(function(w){return box(w)>=4}).length;
-  h+='<div class="bar"><button class="'+(S.mode==='cards'?'on':'')+'" onclick="setMode(\'cards\')">Карточки</button><button class="'+(S.mode==='quiz'?'on':'')+'" onclick="setMode(\'quiz\')">Тест</button><button onclick="setDir(S.dir===\'en\'?\'ru\':\'en\')">'+(S.dir==='en'?'EN → RU':'RU → EN')+'</button></div>';
-  h+='<div class="prog"><i style="width:'+Math.round(learned/S.words.length*100)+'%"></i></div><div class="stat">Выучено: '+learned+' из '+S.words.length+'</div>';
-  var c=S.cur;
-  if(S.mode==='cards'){
-    h+='<div class="card" onclick="S.flip=!S.flip;if(S.flip&&S.dir===\'en\')speak(S.cur.w);render()">';
-    if(!S.flip){h+='<div class="big">'+esc(q())+'</div><div class="hint">нажми, чтобы увидеть ответ</div>'}
-    else{h+='<div class="big">'+esc(a(c))+'</div>'+(c.e?'<div class="sub">'+esc(c.e)+'</div>':'')}
-    h+='</div>';
-    if(S.flip)h+='<div class="row"><button class="no" onclick="mark(false)">Не знаю</button><button class="ok" onclick="mark(true)">Знаю</button></div>';
-    h+='<div class="row"><button onclick="speak(S.cur.w)">🔊 Произнести</button></div>';
-  }else{
-    h+='<div class="card" style="min-height:140px;cursor:default"><div class="big">'+esc(q())+'</div></div>';
-    S.opts.forEach(function(o,i){
-      var cl='opt';
-      if(S.picked!==null){if(o===c)cl+=' right';else if(i===S.picked)cl+=' wrong'}
-      h+='<button class="'+cl+'" onclick="pickOpt('+i+')">'+esc(a(o))+'</button>';
-    });
-    if(S.picked!==null)h+=(c.e?'<div class="sub" style="text-align:center">'+esc(c.e)+'</div>':'')+'<div class="row"><button class="on" onclick="next()">Дальше</button></div>';
-  }
-  h+='<div class="row" style="margin-top:20px"><label class="btn" style="flex:1;text-align:center">Другая таблица<input type="file" accept=".xlsx,.xls,.csv" onchange="onFile(this.files[0])"></label><button onclick="P={};save();next()">Сбросить</button></div>';
-  document.getElementById('app').innerHTML=h;
+  const n=S.words.length;let h='<h1>Карточки слов</h1>';
+  if(!n){$('app').innerHTML=h+`<label class="drop"><input type="file" accept=".xlsx,.xls,.csv" onchange="onFile(this.files[0])">Нажми и выбери свою таблицу<br><small>1-й столбец: слово, 2-й: перевод, 3-й (по желанию): пример</small></label><div class="row"><button onclick="demo()">Попробовать на примере</button></div>`;return}
+  const m=S.mode,pt=S.words.reduce((s,w)=>s+lv(w),0),pc=Math.round(pt/(5*n)*100);
+  h+=`<div class="tabs">${TABS.map(t=>`<button class="${m===t[0]?'on':''}" onclick="setMode('${t[0]}')">${t[1]}</button>`).join('')}</div>`;
+  h+=`<div class="prog"><i style="width:${pc}%"></i></div><div class="stat">Прогресс ${pc}% · выучено ${S.words.filter(w=>lv(w)>=4).length} · новых ${S.words.filter(isNew).length} · серия ${S.streak}</div>`;
+  if(S.msg)h+=`<div class="stat"><b>${esc(S.msg)}</b></div>`;
+  if(m!=='remind')h+=`<div class="bar">${m==='cards'||m==='quiz'?`<button onclick="S.dir=S.dir==='en'?'ru':'en';next()">${S.dir==='en'?'EN → RU':'RU → EN'}</button>`:''}<button class="${S.hard?'on':''}" onclick="S.hard=!S.hard;next()">Только трудные</button></div>`;
+  const B={cards:bCards,quiz:bQuiz,write:bWrite,listen:bWrite,scramble:bScr,pairs:bPairs,blank:bBlank,remind:bRem};
+  if(S.cur||S.noex||m==='pairs'||m==='remind')h+=B[m]();
+  h+=`<div class="row" style="margin-top:20px"><label class="btn" style="flex:1;text-align:center">Другая таблица<input type="file" accept=".xlsx,.xls,.csv" onchange="onFile(this.files[0])"></label><button onclick="P={};S.streak=0;S.msg='';save();next()">Сбросить прогресс</button></div>`;
+  $('app').innerHTML=h;
+  if((m==='write'||m==='listen')&&!S.done&&$('in'))$('in').focus();
 }
 S.words.length?next():render();
-if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
+try{if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}catch(e){}
 </script>
 </body>
 </html>
