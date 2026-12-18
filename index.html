@@ -34,6 +34,7 @@ input[type=file]{display:none}
 .lab{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:10px;width:100%}.lab input{font:inherit;padding:8px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);width:120px}
 .built{min-height:58px;margin-top:10px;padding:10px;border:1px dashed var(--bd);border-radius:12px;font-size:26px;font-weight:700;letter-spacing:2px;text-align:center}
 .letters{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}.letters button{width:48px;height:48px;padding:0;font-size:20px;font-weight:600}
+.rng{align-items:center;flex-wrap:wrap}.rng input{font:inherit;padding:8px;width:84px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx)}
 .pairs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pairs>div{display:flex;flex-direction:column;gap:8px}.pairs button{min-height:52px}
 </style>
 </head>
@@ -42,7 +43,7 @@ input[type=file]{display:none}
 <script src="xlsx.full.min.js"></script>
 <script>
 let S={words:[],mode:'cards',dir:'en',hard:false,cur:null,flip:false,done:false,ok:false,opts:[],pick:-1,streak:0,msg:'',L:[],built:[],tgt:'',pairs:null,noex:false,ans:''};
-let P={},R={t1:'10:00',t2:'19:00',dn:14};
+let P={},R={t1:'10:00',t2:'19:00',dn:14,rf:1,rt:0};
 try{P=JSON.parse(localStorage.getItem('prog')||'{}');S.words=JSON.parse(localStorage.getItem('words')||'[]');R=Object.assign(R,JSON.parse(localStorage.getItem('rem')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('prog',JSON.stringify(P));localStorage.setItem('words',JSON.stringify(S.words));localStorage.setItem('rem',JSON.stringify(R))}catch(e){}};
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -51,6 +52,7 @@ const lv=w=>P[w.w]||0,isNew=w=>P[w.w]===undefined;
 const shuf=x=>{x=x.slice();for(let i=x.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[x[i],x[j]]=[x[j],x[i]]}return x};
 const q=()=>S.dir==='en'?S.cur.w:S.cur.t;
 const a=w=>S.dir==='en'?w.t:w.w;
+const act=()=>{const x=Math.max(1,R.rf|0),y=R.rt>0?R.rt:S.words.length,r=S.words.filter((w,i)=>i+1>=x&&i+1<=y);return r.length?r:S.words};
 const hasEx=w=>w.e&&w.e.toLowerCase().includes(w.w.toLowerCase());
 const speak=t=>{try{const u=new SpeechSynthesisUtterance(t);u.lang='en-US';speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}};
 
@@ -64,7 +66,7 @@ function load(rows){
     out.push({w:x,t:y,e:c});
   });
   if(!out.length){alert('Не нашёл слов. Нужны два столбца: слово и перевод');return}
-  S.words=out;save();next();
+  S.words=out;R.rf=1;R.rt=0;save();next();
 }
 function onFile(f){
   if(!f)return;const rd=new FileReader();
@@ -73,7 +75,7 @@ function onFile(f){
 }
 const demo=()=>load([['apple','яблоко','I eat an apple.'],['journey','путешествие','Have a good journey!'],['borrow','брать взаймы','Can I borrow a pen?'],['achieve','достигать','She wants to achieve her goal.'],['reliable','надёжный','He is a reliable friend.'],['improve','улучшать','I want to improve my English.']]);
 
-const pool=()=>{const p=S.hard?S.words.filter(w=>lv(w)<3):S.words;return p.length?p:S.words};
+const pool=()=>{const A=act(),p=S.hard?A.filter(w=>lv(w)<3):A;return p.length?p:A};
 function pick(list){
   const l=list.filter(w=>w!==S.cur),ws=l.length?l:list,W=[8,4,2,1,.4,.15];let tot=0;
   const wt=ws.map(w=>{const x=W[lv(w)]*(isNew(w)?1.5:1);tot+=x;return x});
@@ -86,10 +88,10 @@ function next(){
   if(m==='pairs'){S.pairs={l:shuf(pool()).slice(0,5)};S.pairs.r=shuf(S.pairs.l);Object.assign(S.pairs,{sel:null,ok:{},bad:{},fl:-1});return render()}
   if(m==='remind')return render();
   let list=pool();
-  if(m==='blank'){list=list.filter(hasEx);if(!list.length)list=S.words.filter(hasEx);if(!list.length){S.noex=true;S.cur=null;return render()}}
+  if(m==='blank'){list=list.filter(hasEx);if(!list.length)list=act().filter(hasEx);if(!list.length){S.noex=true;S.cur=null;return render()}}
   if(m==='scramble'){const f=list.filter(w=>w.w.replace(/\s/g,'').length<=14);if(f.length)list=f}
   S.cur=pick(list);
-  if(m==='quiz'||m==='blank')S.opts=shuf(shuf(S.words.filter(w=>w!==S.cur&&w.w!==S.cur.w)).slice(0,3).concat([S.cur]));
+  if(m==='quiz'||m==='blank')S.opts=shuf(shuf(act().filter(w=>w!==S.cur&&w.w!==S.cur.w)).slice(0,3).concat([S.cur]));
   if(m==='scramble'){S.tgt=S.cur.w.toLowerCase().replace(/\s+/g,'');S.L=shuf(S.tgt.split('')).map(c=>({c,u:0}));S.built=[]}
   render();
   if(m==='listen')speak(S.cur.w);
@@ -141,8 +143,8 @@ const bPairs=()=>{const p=S.pairs,all=p.l.every(w=>p.ok[w.w]);
 
 const bRem=()=>`<div class="card" style="cursor:default;align-items:stretch;text-align:left;min-height:0"><b>Напоминания со словами</b><div class="hint">Скачай файл и открой его на телефоне: события добавятся в календарь. Два раза в день придёт уведомление вроде «journey — путешествие». Сначала идут слова, которые ты знаешь хуже.</div><label class="lab">Первое<input id="t1" type="time" value="${R.t1}"></label><label class="lab">Второе<input id="t2" type="time" value="${R.t2}"></label><label class="lab">Дней<input id="dn" type="number" min="3" max="60" value="${R.dn}"></label></div><div class="row"><button class="on" onclick="mkIcs()">📅 Скачать напоминания</button></div><div class="hint">Когда дни закончатся, скачай новый файл.</div>`;
 function mkIcs(){
-  R={t1:$('t1').value||'10:00',t2:$('t2').value||'19:00',dn:Math.min(60,Math.max(3,+$('dn').value||14))};save();
-  const ws=shuf(S.words).sort((x,y)=>lv(x)-lv(y)),p=n=>String(n).padStart(2,'0');
+  Object.assign(R,{t1:$('t1').value||'10:00',t2:$('t2').value||'19:00',dn:Math.min(60,Math.max(3,+$('dn').value||14))});save();
+  const ws=shuf(act()).sort((x,y)=>lv(x)-lv(y)),p=n=>String(n).padStart(2,'0');
   const f=d=>`${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}T${p(d.getHours())}${p(d.getMinutes())}00`;
   const e=s=>String(s).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n');
   const now=new Date(),z=now.toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
@@ -156,13 +158,15 @@ function mkIcs(){
   S.msg='Файл скачан, напоминаний: '+n;render();
 }
 
+const setR=()=>{const n=S.words.length;let x=Math.min(n,Math.max(1,+$('rf').value||1)),y=Math.min(n,Math.max(1,+$('rt').value||n));if(y<x)[x,y]=[y,x];R.rf=x;R.rt=y>=n?0:y;S.msg='';save();next()};
 const TABS=[['cards','Карточки'],['quiz','Тест'],['write','Письмо'],['listen','Слух'],['scramble','Буквы'],['pairs','Пары'],['blank','Пропуск'],['remind','🔔']];
 function render(){
   const n=S.words.length;let h='<h1>Карточки слов</h1>';
   if(!n){$('app').innerHTML=h+`<label class="drop"><input type="file" accept=".xlsx,.xls,.csv" onchange="onFile(this.files[0])">Нажми и выбери свою таблицу<br><small>1-й столбец: слово, 2-й: перевод, 3-й (по желанию): пример</small></label><div class="row"><button onclick="demo()">Попробовать на примере</button></div>`;return}
-  const m=S.mode,pt=S.words.reduce((s,w)=>s+lv(w),0),pc=Math.round(pt/(5*n)*100);
+  const m=S.mode,A=act(),pt=A.reduce((s,w)=>s+lv(w),0),pc=Math.round(pt/(5*A.length)*100);
   h+=`<div class="tabs">${TABS.map(t=>`<button class="${m===t[0]?'on':''}" onclick="setMode('${t[0]}')">${t[1]}</button>`).join('')}</div>`;
-  h+=`<div class="prog"><i style="width:${pc}%"></i></div><div class="stat">Прогресс ${pc}% · выучено ${S.words.filter(w=>lv(w)>=4).length} · новых ${S.words.filter(isNew).length} · серия ${S.streak}</div>`;
+  h+=`<div class="bar rng">Слова с <input id="rf" type="number" min="1" value="${R.rf}" onchange="setR()"> по <input id="rt" type="number" min="1" value="${R.rt||n}" onchange="setR()"><span class="hint" style="margin:0">из ${n}</span></div>`;
+  h+=`<div class="prog"><i style="width:${pc}%"></i></div><div class="stat">Прогресс ${pc}% · выучено ${A.filter(w=>lv(w)>=4).length} · новых ${A.filter(isNew).length} · серия ${S.streak}</div>`;
   if(S.msg)h+=`<div class="stat"><b>${esc(S.msg)}</b></div>`;
   if(m!=='remind')h+=`<div class="bar">${m==='cards'||m==='quiz'?`<button onclick="S.dir=S.dir==='en'?'ru':'en';next()">${S.dir==='en'?'EN → RU':'RU → EN'}</button>`:''}<button class="${S.hard?'on':''}" onclick="S.hard=!S.hard;next()">Только трудные</button></div>`;
   const B={cards:bCards,quiz:bQuiz,write:bWrite,listen:bWrite,scramble:bScr,pairs:bPairs,blank:bBlank,remind:bRem};
